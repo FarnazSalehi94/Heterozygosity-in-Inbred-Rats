@@ -12,9 +12,23 @@ sbatch scripts/pilot_bn_lx_cub_bcftools.sh
 - bcftools 1.19 calls diploid SNPs using the `pacbio-ccs` profile with BAQ disabled, MAPQ and base quality ≥20, and a pileup cap of 250 reads. Assign `PASS` if site QUAL and sample GQ are each ≥20; missing scores fail. These are pilot thresholds, not the final depth or allele-balance filters.
 - Compare existing DeepVariant `PASS` and bcftools `PASS` biallelic A/C/G/T heterozygous SNPs by exact assembly contig, 1-based position, REF and ALT. Multiallelic calls and indels are outside this pilot. Counts refer to unique alleles. The shared calls use the same reads and alignments, so agreement is caller concordance, not independent validation.
 
-## Run status and smoke test
+## Results
 
-The full autosomal pilot was submitted as SLURM job `6706579`. Check it with `sacct -j 6706579 -X -o JobID,State,Elapsed,ExitCode`. The output directory is printed at the start of `bn_bcftools_6706579.o` in scratch. Main outputs are `summary.tsv`, `caller_support.tsv`, and indexed PASS het VCFs from both callers. Full-run counts are not yet available.
+SLURM job `6706579` completed in 25 min 51 s (exit `0:0`).
+
+| PASS het SNPs before downstream filters | Count |
+| --- | ---: |
+| DeepVariant | 5,430 |
+| bcftools | 13,758 |
+| Exact agreement | 3,996 |
+| DeepVariant only | 1,434 |
+| bcftools only | 9,762 |
+
+bcftools supported **73.6%** of DeepVariant calls; **29.0%** of bcftools calls matched DeepVariant. `bcftools isec -c none` reproduced the three support categories. Both indexed VCFs contained only PASS biallelic het SNPs within the target intervals. Discordance alone does not tell us which caller is right; the shared set is a candidate set, not a final call list.
+
+The [summary TSV](../results/BN_Lx_Cub.autosomal_caller_concordance.tsv) is tracked in Git. The full `caller_support.tsv`, `summary.tsv`, and indexed VCFs are in `/lustre/isaac24/scratch/fsalehi1/out/BN_Lx_Cub_bcftools_6706579.qhV8dw/`.
+
+## Smoke test
 
 The `--smoke` test on the first 250 kb of `ptg000001l` completed end-to-end. Each caller found one qualifying SNP, and both called the same `G>C` het at position 175,734. `bcftools isec -c none` independently reproduced the exact match. This only checks that calling, filtering, indexing, and comparison work; it is not a genome-wide concordance estimate.
 

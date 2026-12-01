@@ -1,0 +1,2 @@
+strain	target_contigs	target_bp	deepvariant_pass_het_snps	bcftools_pass_het_snps	both	deepvariant_only	bcftools_only
+BN_Lx_Cub	275	2617438651	5430	13758	3996	1434	9762

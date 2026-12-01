@@ -11,7 +11,7 @@ This project identifies high-confidence heterozygous SNPs in male rats using Pac
 
 - **Input audit complete.** Indexed primary assemblies and BAMs, DeepVariant VCFs, and existing Flagger outputs are present for all 26 strains. The existing post-filter results are preliminary. See the [workflow audit](docs/workflow_audit.md).
 - **BN_Lx_Cub PAR check complete:** The tested chrY windows were unmasked; the alignments did not establish a unique PAR boundary. See the [PAR check](docs/bn_lx_cub_par_check.md). Sex-chromosome QC is unresolved; no mask was applied.
-- **BN_Lx_Cub bcftools pilot:** The 250 kb smoke test passed. The full autosomal run was submitted as SLURM job `6706579`; see [methods and run status](docs/bn_lx_cub_bcftools_pilot.md). Agreement on the same reads is caller concordance, not independent validation.
+- **BN_Lx_Cub bcftools pilot complete:** Of 5,430 DeepVariant and 13,758 bcftools PASS autosomal het SNPs, 3,996 matched by position and alleles before downstream filtering (73.6% of DeepVariant calls). See the [pilot results](docs/bn_lx_cub_bcftools_pilot.md). Agreement on the same reads is caller concordance, not independent validation.
 - **Pending:** Corrected segdup masking (`asm20`, non-diagonal coverage ≥1), allele balance, assembly RepeatMasker, depth filtering, sex-chromosome controls, liftOver, and gene overlap. Dipcall is optional supporting evidence; graph callers are lower priority. Nanopore concordance is on hold and will not change the 26 HiFi results.
 
 After the call and gene tables are ready, generate per-strain filter counts and callable-base rates, chromosome density plots, and manuscript results. No SLURM jobs or variant calls were run for the input and PAR audits.
