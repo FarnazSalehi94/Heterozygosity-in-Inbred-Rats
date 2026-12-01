@@ -1,0 +1,3 @@
+# Source documents for the local audit; do not publish them.
+/docs/*.pdf
+/docs/qual_exam_notes.md
