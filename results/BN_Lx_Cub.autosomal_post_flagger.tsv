@@ -1,0 +1,3 @@
+strain	stage	deepvariant	bcftools	both	deepvariant_only	bcftools_only
+BN_Lx_Cub	initial	5430	13758	3996	1434	9762
+BN_Lx_Cub	post_flagger	4633	12961	3452	1181	9509
