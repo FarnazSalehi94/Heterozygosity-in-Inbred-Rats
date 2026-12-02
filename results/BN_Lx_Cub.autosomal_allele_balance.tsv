@@ -1,0 +1,4 @@
+support	before	kept	removed	missing_AD_in_called_caller
+both	2145	1938	207	0
+deepvariant_only	139	76	63	0
+bcftools_only	7395	2255	5140	0
