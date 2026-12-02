@@ -14,6 +14,7 @@ This project identifies high-confidence heterozygous SNPs in male rats using Pac
 - **BN_Lx_Cub bcftools pilot complete:** Of 5,430 DeepVariant and 13,758 bcftools PASS autosomal het SNPs, 3,996 matched by position and alleles before downstream filtering (73.6% of DeepVariant calls). See the [pilot results](docs/bn_lx_cub_bcftools_pilot.md). Agreement on the same reads is caller concordance, not independent validation.
 - **BN_Lx_Cub filtering pilot:** 3,452 concordant candidates remain after Flagger and 2,145 after the corrected segdup mask (`asm20`, non-diagonal coverage ≥1). See the [filtering pilot](docs/bn_lx_cub_segdup_pilot.md).
 - **BN_Lx_Cub allele balance:** 1,938 concordant candidates also pass the 0.25–0.75 threshold in both callers. See the [allele balance pilot](docs/bn_lx_cub_allele_balance.md).
-- **Pending:** Assembly RepeatMasker, depth filtering, sex-chromosome controls, liftOver, and gene overlap. Dipcall is optional supporting evidence; graph callers are lower priority. Nanopore concordance is on hold and will not change the 26 HiFi results.
+- **BN_Lx_Cub RepeatMasker:** The 250 kb smoke test passed. Full-assembly RepeatMasker job `6713384` will filter the 1,938 concordant candidates; see the [RepeatMasker pilot](docs/bn_lx_cub_repeatmasker.md).
+- **Pending:** Depth filtering, sex-chromosome controls, liftOver, and gene overlap. Dipcall is optional supporting evidence; graph callers are lower priority. Nanopore concordance is on hold and will not change the 26 HiFi results.
 
 After the call and gene tables are ready, generate per-strain filter counts and callable-base rates, chromosome density plots, and manuscript results. No SLURM jobs or variant calls were run for the input and PAR audits.
