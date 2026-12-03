@@ -14,8 +14,9 @@
 set -euo pipefail
 module load samtools/1.16.1-gcc bcftools/1.19-gcc
 export LC_ALL=C
-[[ $# == 1 ]] || { echo "Use: $0 DEPTH_PILOT_DIR" >&2; exit 1; }
+[[ $# == 1 || $# == 2 ]] || { echo "Use: $0 INPUT_DIR [deepvariant|bcftools|concordant]" >&2; exit 1; }
 D=$(realpath "$1")
+SET=${2:-legacy_concordant}
 PROJECT=${PROJECT:-/lustre/isaac24/proj/UTHSC0013/farnaz}
 SCRATCH=${SCRATCH:-/lustre/isaac24/scratch/fsalehi1/out}
 STRAIN=BN_Lx_Cub
@@ -23,11 +24,15 @@ ASM="$PROJECT/deepvariant/assembly_to_reads/$STRAIN/$STRAIN.pri.fa"
 REF="$PROJECT/GRCr8.fa"
 CHAIN="$PROJECT/deepvariant/segdup_removal/minimap2/$STRAIN.asm_to_ref.chain"
 LIFT="$PROJECT/tools/conda/envs/liftover/bin/liftOver"
-VCF="$D/concordant_post_depth.deepvariant.vcf.gz"
-for f in "$ASM" "$ASM.fai" "$REF" "$REF.fai" "$CHAIN" "$VCF" "$D/post_depth.tsv"; do
+case "$SET" in
+    legacy_concordant) VCF="$D/concordant_post_depth.deepvariant.vcf.gz"; DEPTH="$D/post_depth.tsv" ;;
+    deepvariant|bcftools|concordant) VCF="$D/$SET.vcf.gz"; DEPTH="$D/$SET.depth.tsv" ;;
+    *) echo "Unknown caller set: $SET" >&2; exit 1 ;;
+esac
+for f in "$ASM" "$ASM.fai" "$REF" "$REF.fai" "$CHAIN" "$VCF" "$DEPTH"; do
     [[ -s "$f" ]] || { echo "Missing input: $f" >&2; exit 1; }
 done
-OUT=$(mktemp -d "$SCRATCH/${STRAIN}_liftover_${SLURM_JOB_ID:-local}.XXXXXX")
+OUT=$(mktemp -d "$SCRATCH/${STRAIN}_liftover_${SET}_${SLURM_JOB_ID:-local}.XXXXXX")
 echo "Results: $OUT"
 cd "$OUT"
 
@@ -50,14 +55,14 @@ awk '{print $1 ":" $3 "-" $3}' lifted.bed | sort -u > grcr8_regions.txt
 : > grcr8_bases.fa
 if [[ -s grcr8_regions.txt ]]; then samtools faidx -r grcr8_regions.txt "$REF" > grcr8_bases.fa; fi
 
-python3 - "$STRAIN" "$D/post_depth.tsv" <<'PY'
+python3 - "$STRAIN" "$DEPTH" "$SET" <<'PY'
 from collections import Counter, defaultdict
 from pathlib import Path
 import csv
 import re
 import sys
 
-strain, post_depth = sys.argv[1:]
+strain, post_depth, caller_set = sys.argv[1:]
 
 def single_bases(path):
     lines = Path(path).read_text().splitlines()
@@ -79,8 +84,13 @@ ref = single_bases('grcr8_bases.fa')
 complement = str.maketrans('ACGT', 'TGCA')
 counts = Counter()
 with open(post_depth, newline='') as filtered:
-    depths = {(r['contig'], r['pos1'], r['ref'], r['alt']): r['bam_depth']
-              for r in csv.DictReader(filtered, delimiter='\t') if r['support'] == 'both'}
+    details = {}
+    for row in csv.DictReader(filtered, delimiter='\t'):
+        if caller_set == 'legacy_concordant' and row['support'] != 'both':
+            continue
+        key = tuple(row[k] for k in ('contig', 'pos1', 'ref', 'alt'))
+        assert key not in details, f'Duplicate input: {key}'
+        details[key] = (row.get('callers', 'DeepVariant,bcftools'), row['bam_depth'])
 
 with open('candidate_calls.tsv', 'w') as table, open('grcr8_gene_targets.bed', 'w') as bed:
     writer = csv.writer(table, delimiter='\t', lineterminator='\n')
@@ -114,9 +124,9 @@ with open('candidate_calls.tsv', 'w') as table, open('grcr8_gene_targets.bed', '
                 print(chrom, p-1, p, site, sep='\t', file=bed)
         counts[status] += 1
         counts['candidates'] += 1
-        writer.writerow([site, strain, contig, pos, a_ref, a_alt, 'DeepVariant,bcftools',
-                         depths.pop((contig, pos, a_ref, a_alt)), *fields, status])
-assert not (hits or unmapped or depths), 'Input and liftOver keys did not reconcile'
+        callers, depth = details.pop((contig, pos, a_ref, a_alt))
+        writer.writerow([site, strain, contig, pos, a_ref, a_alt, callers, depth, *fields, status])
+assert not (hits or unmapped or details), 'Input and liftOver keys did not reconcile'
 with open('liftover_counts.tsv', 'w') as summary:
     print('metric\tcount', file=summary)
     for key in ('candidates', 'unique_autosomal', 'unmapped', 'multiple', 'non_autosomal_target',

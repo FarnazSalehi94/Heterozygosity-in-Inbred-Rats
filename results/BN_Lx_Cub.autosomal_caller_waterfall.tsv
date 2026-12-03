@@ -1,0 +1,7 @@
+stage	deepvariant	bcftools	both	deepvariant_only	bcftools_only
+initial	5430	13758	3996	1434	9762
+post_flagger	4633	12961	3452	1181	9509
+post_segdup	2284	9540	2145	139	7395
+post_ab	2078	4238	1938	140	2300
+post_repeat	303	359	292	11	67
+post_depth	285	319	279	6	40

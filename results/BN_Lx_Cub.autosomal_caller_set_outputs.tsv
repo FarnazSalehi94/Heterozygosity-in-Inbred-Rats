@@ -1,0 +1,4 @@
+set	candidates	unique_grcr8	unmapped	candidates_overlapping_genes	candidate_gene_pairs	unique_genes
+deepvariant	285	284	1	152	159	151
+bcftools	319	317	2	170	177	169
+concordant	279	278	1	150	157	149
