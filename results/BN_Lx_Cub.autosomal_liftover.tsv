@@ -1,0 +1,11 @@
+metric	count
+candidates	279
+unique_autosomal	278
+unmapped	1
+multiple	0
+non_autosomal_target	0
+reference_base_mismatch	0
+unique_chain_hit_reverse	76
+unique_chain_hit_base_matches_ref	133
+unique_chain_hit_base_matches_alt	145
+unique_chain_hit_base_matches_neither	0

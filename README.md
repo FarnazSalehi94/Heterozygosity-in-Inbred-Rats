@@ -16,6 +16,7 @@ This project identifies high-confidence heterozygous SNPs in male rats using Pac
 - **BN_Lx_Cub allele balance:** 1,938 concordant candidates also pass the 0.25–0.75 threshold in both callers. See the [allele balance pilot](docs/bn_lx_cub_allele_balance.md).
 - **BN_Lx_Cub RepeatMasker complete:** 292 of 1,938 concordant candidates remain outside annotated repeats. See the [RepeatMasker pilot](docs/bn_lx_cub_repeatmasker.md).
 - **BN_Lx_Cub depth filter complete:** 279 concordant autosomal candidates passed the 21–71× depth bounds; 1.334 Gb met the pilot's mask and depth criteria. See the [depth results](docs/bn_lx_cub_depth.md).
-- **Pending:** Sex-chromosome controls, liftOver, and gene overlap. Dipcall is optional supporting evidence; graph callers are lower priority. Nanopore concordance is on hold and will not change the 26 HiFi results.
+- **BN_Lx_Cub GRCr8 liftOver:** 278 of the 279 filtered autosomal candidates map to one distinct autosomal position and strand in the existing chain. The unmapped candidate remains in the assembly-coordinate VCF. See the [liftOver results](docs/bn_lx_cub_liftover.md).
+- **Pending:** Sex-chromosome controls and gene overlap. Dipcall is optional supporting evidence; graph callers are lower priority. Nanopore concordance is on hold and will not change the 26 HiFi results.
 
 After the call and gene tables are ready, generate per-strain filter counts and callable-base rates, chromosome density plots, and manuscript results. No SLURM jobs or variant calls were run for the input and PAR audits.
