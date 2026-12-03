@@ -1,0 +1,4 @@
+support	before	kept	low_depth	high_depth
+both	292	279	12	1
+deepvariant_only	3	0	3	0
+bcftools_only	67	40	27	0
