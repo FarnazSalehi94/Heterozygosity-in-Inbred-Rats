@@ -1,0 +1,6 @@
+metric	count
+unique_mapped_candidates	278
+candidates_overlapping_genes	150
+candidates_without_gene_overlap	128
+candidate_gene_pairs	157
+unique_overlapping_genes	149
