@@ -1,0 +1,4 @@
+raw_caller_support	bcftools_AB_status	before_depth	depth_pass	depth_low	depth_high
+both	pass	292	279	12	1
+both	skewed	8	6	2	0
+deepvariant_only	not_called	3	0	3	0
