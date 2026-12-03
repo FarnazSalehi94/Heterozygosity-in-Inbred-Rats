@@ -22,14 +22,15 @@ RM=$(realpath "$1")
 SMOKE=${2:-}
 PROJECT=${PROJECT:-/lustre/isaac24/proj/UTHSC0013/farnaz}
 SCRATCH=${SCRATCH:-/lustre/isaac24/scratch/fsalehi1/out}
-DIR="$PROJECT/deepvariant/assembly_to_reads/BN_Lx_Cub"
-FA="$DIR/BN_Lx_Cub.pri.fa"
-BAM="$DIR/BN_Lx_Cub.sorted.bam"
+STRAIN=${STRAIN:-BN_Lx_Cub}
+DIR="$PROJECT/deepvariant/assembly_to_reads/$STRAIN"
+FA="$DIR/$STRAIN.pri.fa"
+BAM="$DIR/$STRAIN.sorted.bam"
 VCF="$RM/concordant_post_repeat.deepvariant.vcf.gz"
 for file in "$FA" "$FA.fai" "$BAM" "$BAM.bai" "$RM/combined_masks.bed" "$RM/targets.bed" "$RM/post_repeat.tsv" "$VCF"; do
     [[ -s "$file" ]] || { echo "Missing input: $file" >&2; exit 1; }
 done
-OUT=$(mktemp -d "$SCRATCH/BN_Lx_Cub_depth_${SLURM_JOB_ID:-smoke}.XXXXXX")
+OUT=$(mktemp -d "$SCRATCH/${STRAIN}_depth_${SLURM_JOB_ID:-smoke}.XXXXXX")
 echo "Results: $OUT"
 cd "$OUT"
 

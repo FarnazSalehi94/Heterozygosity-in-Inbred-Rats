@@ -20,9 +20,10 @@ PROJECT=${PROJECT:-/lustre/isaac24/proj/UTHSC0013/farnaz}
 SCRATCH=${SCRATCH:-/lustre/isaac24/scratch/fsalehi1/out}
 GFF="$PROJECT/sex_chrom_analysis/GCF_036323735.1_GRCr8_genomic.gff"
 for f in "$GFF" "$PROJECT/GRCr8.fa.fai" "$LIFT/grcr8_gene_targets.bed" "$LIFT/candidate_calls.tsv"; do
-    [[ -s "$f" ]] || { echo "Missing input: $f" >&2; exit 1; }
+    [[ -f "$f" ]] || { echo "Missing input: $f" >&2; exit 1; }
 done
-OUT=$(mktemp -d "$SCRATCH/BN_Lx_Cub_genes_${SLURM_JOB_ID:-local}.XXXXXX")
+STRAIN=${STRAIN:-BN_Lx_Cub}
+OUT=$(mktemp -d "$SCRATCH/${STRAIN}_genes_${SLURM_JOB_ID:-local}.XXXXXX")
 echo "Results: $OUT"
 cd "$OUT"
 

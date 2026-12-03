@@ -26,7 +26,7 @@ else
     exit 1
 fi
 
-STRAIN=BN_Lx_Cub
+STRAIN=${STRAIN:-BN_Lx_Cub}
 PROJECT=${PROJECT:-/lustre/isaac24/proj/UTHSC0013/farnaz}
 RATTY=${RATTY:-/lustre/isaac24/proj/UTHSC0013/guarracino/ratty}
 SCRATCH=${SCRATCH:-/lustre/isaac24/scratch/fsalehi1/out}
@@ -34,12 +34,16 @@ DIR="$PROJECT/deepvariant/assembly_to_reads/$STRAIN"
 FA="$DIR/$STRAIN.pri.fa"
 BAM="$DIR/$STRAIN.sorted.bam"
 DV="$DIR/$STRAIN.deepvar.vcf.gz"
+if [[ ! -s "$DV" ]]; then DV="$DIR/$STRAIN.deepvar.vcf"; fi
 PARTITIONS="$RATTY/partitions/$STRAIN.pri.partitions.tsv"
 MAPPING="$RATTY/partitions/$STRAIN.pri.mapping.paf"
 for file in "$FA" "$FA.fai" "$BAM" "$BAM.bai" "$DV" "$PARTITIONS" "$MAPPING"; do
     [[ -s "$file" ]] || { echo "Missing input: $file" >&2; exit 1; }
 done
 samtools quickcheck "$BAM"
+samtools view -H "$BAM" | awk -F '\t' '/^@SQ/ {sn=ln=""; for(i=2;i<=NF;i++) {
+    if($i~/^SN:/) sn=substr($i,4); if($i~/^LN:/) ln=substr($i,4)
+} print sn "\t" ln}' | diff -u <(cut -f1,2 "$FA.fai") -
 [[ $(bcftools query -l "$DV" | wc -l) -eq 1 ]] || { echo 'Expected a single DeepVariant sample' >&2; exit 1; }
 OUT=$(mktemp -d "$SCRATCH/${STRAIN}_bcftools_${SLURM_JOB_ID:-smoke}.XXXXXX")
 echo "Results: $OUT"

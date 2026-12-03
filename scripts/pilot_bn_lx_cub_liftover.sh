@@ -19,7 +19,7 @@ D=$(realpath "$1")
 SET=${2:-legacy_concordant}
 PROJECT=${PROJECT:-/lustre/isaac24/proj/UTHSC0013/farnaz}
 SCRATCH=${SCRATCH:-/lustre/isaac24/scratch/fsalehi1/out}
-STRAIN=BN_Lx_Cub
+STRAIN=${STRAIN:-BN_Lx_Cub}
 ASM="$PROJECT/deepvariant/assembly_to_reads/$STRAIN/$STRAIN.pri.fa"
 REF="$PROJECT/GRCr8.fa"
 CHAIN="$PROJECT/deepvariant/segdup_removal/minimap2/$STRAIN.asm_to_ref.chain"
@@ -46,11 +46,13 @@ awk 'FILENAME==ARGV[1]{asm[$1]=$2; next} FILENAME==ARGV[2]{ref[$1]=$2; next}
 
 # BED6 preserves a stable ID and reports strand on liftOver. Keep all hits.
 bcftools query -f '%CHROM\t%POS\t%REF\t%ALT\n' "$VCF" > assembly_keys.tsv
-[[ -s assembly_keys.tsv ]] || { echo 'Candidate VCF is empty' >&2; exit 1; }
 awk 'BEGIN{OFS="\t"} {print $1,$2-1,$2,"v"NR,0,"+"}' assembly_keys.tsv > candidates.bed
 awk '{print $1 ":" $2 "-" $2}' assembly_keys.tsv > asm_regions.txt
-samtools faidx -r asm_regions.txt "$ASM" > asm_bases.fa
-"$LIFT" -minMatch=1 -multiple -noSerial candidates.bed "$CHAIN" lifted.bed unmapped.bed
+for f in asm_bases.fa lifted.bed unmapped.bed; do : > "$f"; done
+if [[ -s candidates.bed ]]; then
+    samtools faidx -r asm_regions.txt "$ASM" > asm_bases.fa
+    "$LIFT" -minMatch=1 -multiple -noSerial candidates.bed "$CHAIN" lifted.bed unmapped.bed
+fi
 awk '{print $1 ":" $3 "-" $3}' lifted.bed | sort -u > grcr8_regions.txt
 : > grcr8_bases.fa
 if [[ -s grcr8_regions.txt ]]; then samtools faidx -r grcr8_regions.txt "$REF" > grcr8_bases.fa; fi

@@ -20,7 +20,7 @@ if [[ $# != 1 ]] || [[ $1 != --smoke && -z ${SLURM_JOB_ID:-} ]]; then
     exit 1
 fi
 
-STRAIN=BN_Lx_Cub
+STRAIN=${STRAIN:-BN_Lx_Cub}
 PROJECT=${PROJECT:-/lustre/isaac24/proj/UTHSC0013/farnaz}
 SCRATCH=${SCRATCH:-/lustre/isaac24/scratch/fsalehi1/out}
 MINIMAP2=${MINIMAP2:-$PROJECT/tools/minimap2/minimap2}

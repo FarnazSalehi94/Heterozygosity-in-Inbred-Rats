@@ -6,8 +6,9 @@ export LC_ALL=C
 [[ $# == 5 ]] || { echo "Use: $0 CALLER_DIR SEGDUP_DIR AB_DIR REPEAT_DIR DEPTH_DIR" >&2; exit 1; }
 PROJECT=${PROJECT:-/lustre/isaac24/proj/UTHSC0013/farnaz}
 SCRATCH=${SCRATCH:-/lustre/isaac24/scratch/fsalehi1/out}
-BAM="$PROJECT/deepvariant/assembly_to_reads/BN_Lx_Cub/BN_Lx_Cub.sorted.bam"
-OUT=$(mktemp -d "$SCRATCH/BN_Lx_Cub_caller_sets.XXXXXX")
+STRAIN=${STRAIN:-BN_Lx_Cub}
+BAM="$PROJECT/deepvariant/assembly_to_reads/$STRAIN/$STRAIN.sorted.bam"
+OUT=$(mktemp -d "$SCRATCH/${STRAIN}_caller_sets.XXXXXX")
 echo "Results: $OUT"
 read -r LO HI < <(awk 'NR==2{print $3,$4}' "$5/depth_summary.tsv")
 
@@ -18,8 +19,11 @@ awk 'BEGIN{FS=OFS="\t"} NR>1 && ($9=="pass" || $12=="pass") {
     | sort -k1,1 -k2,2n > "$OUT/post_ab.bed"
 bedtools intersect -sorted -v -a "$OUT/post_ab.bed" -b "$4/repeats.bed" > "$OUT/post_repeat.bed"
 cut -f1-3 "$OUT/post_repeat.bed" | sort -u > "$OUT/sites.bed"
-samtools view -u -M -L "$OUT/sites.bed" "$BAM" \
-    | samtools depth -b "$OUT/sites.bed" -q 20 -Q 20 -G SUPPLEMENTARY - > "$OUT/site_depth.tsv"
+: > "$OUT/site_depth.tsv"
+if [[ -s "$OUT/sites.bed" ]]; then
+    samtools view -u -M -L "$OUT/sites.bed" "$BAM" \
+        | samtools depth -b "$OUT/sites.bed" -q 20 -Q 20 -G SUPPLEMENTARY - > "$OUT/site_depth.tsv"
+fi
 awk -v lo="$LO" -v hi="$HI" 'BEGIN{FS=OFS="\t"} FILENAME==ARGV[1]{d[$1,$2]=$3; next}
     {dp=d[$1,$3]+0; if(dp>=lo && dp<=hi) print $0,dp}' "$OUT/site_depth.tsv" "$OUT/post_repeat.bed" \
     > "$OUT/post_depth.bed"

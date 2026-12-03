@@ -29,13 +29,14 @@ RM="$TOOLS/RepeatMasker"
 # The standalone RMBlast build requires newer glibc than ISAAC has.
 RMBLAST="$TOOLS/conda/bin"
 TRF="$TOOLS/trf"
-SOURCE="$PROJECT/deepvariant/assembly_to_reads/BN_Lx_Cub/BN_Lx_Cub.pri.fa"
+STRAIN=${STRAIN:-BN_Lx_Cub}
+SOURCE="$PROJECT/deepvariant/assembly_to_reads/$STRAIN/$STRAIN.pri.fa"
 INPUT_VCF="$AB/concordant_post_ab.deepvariant.vcf.gz"
 for file in "$SOURCE" "$SOURCE.fai" "$AB/post_ab.tsv" "$INPUT_VCF" "$SD/targets.sorted.bed" "$SD/combined_masks.bed" "$RM/Libraries/RepeatMaskerLib.h5"; do
     [[ -s "$file" ]] || { echo "Missing input: $file" >&2; exit 1; }
 done
 
-OUT=$(mktemp -d "$SCRATCH/BN_Lx_Cub_RepeatMasker_${SLURM_JOB_ID:-smoke}.XXXXXX")
+OUT=$(mktemp -d "$SCRATCH/${STRAIN}_RepeatMasker_${SLURM_JOB_ID:-smoke}.XXXXXX")
 echo "Results: $OUT"
 cd "$OUT"
 # Use a private writable library cache; link only the database and support files.
@@ -48,11 +49,17 @@ export PATH="$RMBLAST:$PATH"
 "$RMBLAST/rmblastn" -version > rmblast_version.txt
 
 if [[ $SMOKE == --smoke ]]; then
-    # First 250 kb of one autosomal contig; preserving its start and name keeps coordinates identical.
-    samtools faidx "$SOURCE" ptg000096l:1-250000 | awk 'NR==1 {print ">ptg000096l"; next} {print}' > query.fa
+    # Keep coordinates unchanged by extracting a prefix of an autosomal contig.
+    if [[ $STRAIN == BN_Lx_Cub ]]; then
+        CONTIG=ptg000096l
+        END=250000
+    else
+        read -r CONTIG END < <(awk '$3>=250000 {print $1,250000; exit}' "$SD/targets.sorted.bed")
+    fi
+    samtools faidx "$SOURCE" "$CONTIG:1-$END" | awk -v c="$CONTIG" 'NR==1 {print ">" c; next} {print}' > query.fa
     samtools faidx query.fa
-    printf 'ptg000096l\t0\t250000\n' > targets.bed
-    awk 'BEGIN{FS=OFS="\t"} NR==1 || ($2=="ptg000096l" && $3<=250000)' "$AB/post_ab.tsv" > candidates.tsv
+    printf '%s\t0\t%s\n' "$CONTIG" "$END" > targets.bed
+    awk -F '\t' -v c="$CONTIG" -v e="$END" 'NR==1 || ($2==c && $3<=e)' "$AB/post_ab.tsv" > candidates.tsv
     PA=1
 else
     ln -s "$SOURCE" query.fa

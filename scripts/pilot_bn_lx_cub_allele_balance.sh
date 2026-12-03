@@ -24,9 +24,10 @@ DV="$1/deepvariant.pass_het_snps.vcf.gz"
 BC="$1/bcftools.pass_het_snps.vcf.gz"
 POST_SD="$2/post_segdup.bed"
 for file in "$DV" "$BC" "$POST_SD"; do
-    [[ -s "$file" ]] || { echo "Missing input: $file" >&2; exit 1; }
+    [[ -f "$file" ]] || { echo "Missing input: $file" >&2; exit 1; }
 done
-OUT=$(mktemp -d "$SCRATCH/BN_Lx_Cub_AB_${SLURM_JOB_ID:-local}.XXXXXX")
+STRAIN=${STRAIN:-BN_Lx_Cub}
+OUT=$(mktemp -d "$SCRATCH/${STRAIN}_AB_${SLURM_JOB_ID:-local}.XXXXXX")
 echo "Results: $OUT"
 
 for caller in deepvariant bcftools; do
