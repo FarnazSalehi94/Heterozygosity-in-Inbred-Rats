@@ -1,0 +1,2 @@
+strain	target_contigs	target_bp	deepvariant_pass_het_snps	bcftools_pass_het_snps	both	deepvariant_only	bcftools_only
+BXH6_CubMcwi	179	2589165824	4356	12214	3389	967	8825

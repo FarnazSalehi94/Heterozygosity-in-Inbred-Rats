@@ -10,11 +10,19 @@ The 250 kb caller smoke test ran successfully using the uncompressed DeepVariant
 
 The full second-strain run uses three automatically chained SLURM jobs:
 
-| Phase | Job ID | Work |
-| --- | --- | --- |
-| Calling | `6721422` | bcftools, DeepVariant extraction and initial support |
-| Segdup | `6721423` | `asm20 -X` whole-primary self-alignment, Flagger then segdup filtering |
-| Finish | `6721424` | Allele balance, RepeatMasker, depth, separate and concordant call sets, liftOver, gene lists |
+| Phase | Job ID | Status | Work |
+| --- | --- | --- | --- |
+| Calling | `6721422` | Completed, 22 min 09 s | bcftools, DeepVariant extraction and initial support |
+| Segdup | `6721423` | Completed, 16 h 19 min 48 s | `asm20 -X` whole-primary self-alignment, Flagger then segdup filtering |
+| Finish | `6721424` | Queued (priority) | Allele balance, RepeatMasker, depth, separate and concordant call sets, liftOver, gene lists |
+
+| Verified stage | DeepVariant total | bcftools total | Exact overlap | DeepVariant only | bcftools only |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PASS autosomal het SNPs | 4,356 | 12,214 | 3,389 | 967 | 8,825 |
+| After Flagger | 3,648 | 11,517 | 2,858 | 790 | 8,659 |
+| After segdup | 1,840 | 8,583 | 1,755 | 85 | 6,828 |
+
+The indexed VCF counts, exact `bcftools isec` overlap and both BED exclusions were verified. Flagger and segdup together exclude 527,320,561 of 2,589,165,824 target bases (20.4%); that is masked span, not callable length. See the [caller summary](../results/BXH6_CubMcwi.autosomal_caller_concordance.tsv), [filter counts](../results/BXH6_CubMcwi.autosomal_flagger_segdup.tsv), and [mask spans](../results/BXH6_CubMcwi.autosomal_mask_summary.tsv). These are interim counts before allele balance, RepeatMasker and depth filtering.
 
 Run directory: `/lustre/isaac24/scratch/fsalehi1/out/BXH6_CubMcwi_autosomal.JBJAAH/`. Jobs use snapshotted scripts. `jobs.tsv` records job IDs; each phase only starts after the preceding phase succeeds. The last phase publishes `deliverables/` only after all three call sets are assembled. For each set it writes an indexed assembly VCF, a candidate table with GRCr8 mapping and support, and gene overlap tables. `caller_waterfall.tsv` compares the caller sets at every stage. DeepVariant is primary; its candidates do not require a matching bcftools call.
 
