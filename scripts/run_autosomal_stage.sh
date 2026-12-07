@@ -7,10 +7,25 @@
 # Run one SLURM phase using a snapshot of the strain-parameterized pilot scripts.
 set -euo pipefail
 export LC_ALL=C
-[[ $# == 3 ]] || { echo "Use: $0 STRAIN RUN_DIR call|segdup|finish" >&2; exit 1; }
-export STRAIN=$1
-RUN=$(realpath "$2")
-HERE="$RUN/scripts"
+if [[ $# == 2 && ${SLURM_ARRAY_TASK_ID:-} =~ ^[0-9]+$ ]]; then
+    ROOT=$(realpath "$1")
+    STRAIN=$(awk -v task="$SLURM_ARRAY_TASK_ID" 'NR==task+1{print;exit}' "$ROOT/strains.txt")
+    [[ $STRAIN =~ ^[A-Za-z0-9_]+$ ]] || { echo 'Invalid strain in array manifest' >&2; exit 1; }
+    RUN="$ROOT/$STRAIN"
+    HERE="$ROOT/scripts"
+    STAGE=$2
+elif [[ $# == 3 ]]; then
+    STRAIN=$1
+    RUN=$(realpath "$2")
+    HERE="$RUN/scripts"
+    STAGE=$3
+else
+    echo "Use: $0 STRAIN RUN_DIR PHASE or $0 COHORT_DIR PHASE inside an array" >&2
+    exit 1
+fi
+export STRAIN
+[[ -d $RUN && -d $HERE ]] || { echo "Missing run directory or scripts: $RUN" >&2; exit 1; }
+echo "Strain: $STRAIN; phase: $STAGE; directory: $RUN"
 
 step() {
     local name=$1 script=$2
@@ -28,7 +43,7 @@ previous() {
     printf '%s\n' "$path"
 }
 
-case "$3" in
+case "$STAGE" in
     call)
         step call pilot_bn_lx_cub_bcftools.sh
         ;;
@@ -61,5 +76,5 @@ case "$3" in
         mv -T "$tmp" "$RUN/deliverables"
         echo "Deliverables: $RUN/deliverables"
         ;;
-    *) echo "Invalid phase: $3" >&2; exit 1 ;;
+    *) echo "Invalid phase: $STAGE" >&2; exit 1 ;;
 esac
