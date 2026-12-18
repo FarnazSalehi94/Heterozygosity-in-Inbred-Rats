@@ -39,7 +39,7 @@ These are RefSeq gene-span overlaps (including introns and pseudogenes), not tes
 
 [Figure PDF](../figures/autosomal_cohort_summary.pdf) · [PNG](../figures/autosomal_cohort_summary.png). Panel A compares rates using each strain's autosomal target bases that remain after genomic masks and meet the depth bounds. Panel B shows summed counts after each stage. Both count only the reported autosomal targets, not the entire assembly. This is not a chromosome-density plot.
 
-The outputs are post-filter **autosomal candidates**, not independently confirmed sites. A dedicated centromere mask has not been applied; the next check is to test what an assembly-specific satellite mask adds beyond the existing masks. Sex-chromosome QC remains unresolved and Nanopore is on hold.
+The outputs are post-filter **autosomal candidates**, not independently confirmed sites. The [three-strain sensitivity test](centromere_sensitivity.md) found that a mask of detected satellite arrays overlapping centromere search windows would remove 1 of 9,081 primary candidates in the tested strains and none in `FXLE12_StmMcwi`. The baseline mask was retained, so no cohort counts changed. Sex-chromosome QC remains unresolved and Nanopore is on hold.
 
 ## Reproduce
 

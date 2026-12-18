@@ -11,3 +11,9 @@ BXH6_CubMcwi	satellite_arrays	548	52725534	371246	356741	1342712167	concordant	2
 BXH6_CubMcwi	anchor_overlapping_arrays	193	30638303	68377	67360	1342712167	deepvariant	222	1	221
 BXH6_CubMcwi	anchor_overlapping_arrays	193	30638303	68377	67360	1342712167	bcftools	290	1	289
 BXH6_CubMcwi	anchor_overlapping_arrays	193	30638303	68377	67360	1342712167	concordant	221	1	220
+FXLE12_StmMcwi	satellite_arrays	525	56342206	327734	327731	1330933713	deepvariant	8574	0	8574
+FXLE12_StmMcwi	satellite_arrays	525	56342206	327734	327731	1330933713	bcftools	8689	0	8689
+FXLE12_StmMcwi	satellite_arrays	525	56342206	327734	327731	1330933713	concordant	8568	0	8568
+FXLE12_StmMcwi	anchor_overlapping_arrays	211	34576994	62566	62566	1330933713	deepvariant	8574	0	8574
+FXLE12_StmMcwi	anchor_overlapping_arrays	211	34576994	62566	62566	1330933713	bcftools	8689	0	8689
+FXLE12_StmMcwi	anchor_overlapping_arrays	211	34576994	62566	62566	1330933713	concordant	8568	0	8568

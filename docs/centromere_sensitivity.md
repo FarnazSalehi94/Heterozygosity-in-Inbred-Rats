@@ -16,9 +16,9 @@ A synthetic tandem array recovered the expected 200 bp motif and produced qualif
 | --- | ---: | ---: |
 | `BN_Lx_Cub` | `6804148` (completed) | 285 |
 | `BXH6_CubMcwi` | `6804149` (completed) | 222 |
-| `FXLE12_StmMcwi` | `6805139` (submitted) | 8,574 |
+| `FXLE12_StmMcwi` | `6805139` (completed) | 8,574 |
 
-## Verified results for the two pilots
+## Verified results for the three pilots
 
 | Strain | Added mask | Additional DeepVariant SNPs excluded | Additional depth-callable bases excluded |
 | --- | --- | ---: | ---: |
@@ -26,8 +26,12 @@ A synthetic tandem array recovered the expected 200 bp motif and produced qualif
 | `BN_Lx_Cub` | Arrays overlapping centromere search windows | 0 of 285 | 68,542 (0.0051%) |
 | `BXH6_CubMcwi` | All detected satellite arrays | 2 of 222 | 356,741 (0.0266%) |
 | `BXH6_CubMcwi` | Arrays overlapping centromere search windows | 1 of 222 | 67,360 (0.0050%) |
+| `FXLE12_StmMcwi` | All detected satellite arrays | 0 of 8,574 | 327,731 (0.0246%) |
+| `FXLE12_StmMcwi` | Arrays overlapping centromere search windows | 0 of 8,574 | 62,566 (0.0047%) |
 
-The same excluded SNPs were present in all three call sets within each strain. The [full sensitivity TSV](../results/centromere_sensitivity_pilot.tsv) includes all caller counts and mask spans. Repeating the intersections and BAM depth counts reproduced the outputs. The small incremental effect in these two strains does not establish that all centromeres are covered. `FXLE12_StmMcwi` contributes 50.3% of the pooled primary calls, so the same test was submitted for that strain before deciding whether to apply a dedicated mask more broadly.
+The same excluded SNPs were present in all three call sets within each strain. The [full sensitivity TSV](../results/centromere_sensitivity_pilot.tsv) includes all caller counts and mask spans. Repeating the intersections and BAM depth counts reproduced the outputs. Neither mask removed any calls in `FXLE12_StmMcwi`, which contributes 50.3% of the cohort's primary calls. The detected arrays do not explain that strain's high count.
+
+**Decision:** Keep the current autosomal mask and report this as a sensitivity analysis. Across the three tested strains, the broader mask would remove 3 of 9,081 primary candidates and 0.02585% of the pooled callable bases; the centromere-window subset would remove 1 of 9,081 candidates and 0.00495% of pooled callable bases. This is a small effect for the detected arrays, not evidence that all centromeres are covered or that every other strain would have the same result.
 
 Output paths are printed in `centromere_<jobID>.o` in scratch. Each run writes `sensitivity.tsv`, the candidate satellite masks, and excluded-site BEDs. No source FASTAs, published VCFs, or cohort masks were changed.
 
