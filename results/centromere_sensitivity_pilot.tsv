@@ -1,0 +1,13 @@
+strain	scenario	array_intervals	array_bp	new_unmasked_bp	new_depth_callable_bp	baseline_callable_bp	set	baseline_calls	excluded_calls	remaining_calls
+BN_Lx_Cub	satellite_arrays	495	52670069	351441	351411	1333839434	deepvariant	285	1	284
+BN_Lx_Cub	satellite_arrays	495	52670069	351441	351411	1333839434	bcftools	319	1	318
+BN_Lx_Cub	satellite_arrays	495	52670069	351441	351411	1333839434	concordant	279	1	278
+BN_Lx_Cub	anchor_overlapping_arrays	168	28036051	68567	68542	1333839434	deepvariant	285	0	285
+BN_Lx_Cub	anchor_overlapping_arrays	168	28036051	68567	68542	1333839434	bcftools	319	0	319
+BN_Lx_Cub	anchor_overlapping_arrays	168	28036051	68567	68542	1333839434	concordant	279	0	279
+BXH6_CubMcwi	satellite_arrays	548	52725534	371246	356741	1342712167	deepvariant	222	2	220
+BXH6_CubMcwi	satellite_arrays	548	52725534	371246	356741	1342712167	bcftools	290	2	288
+BXH6_CubMcwi	satellite_arrays	548	52725534	371246	356741	1342712167	concordant	221	2	219
+BXH6_CubMcwi	anchor_overlapping_arrays	193	30638303	68377	67360	1342712167	deepvariant	222	1	221
+BXH6_CubMcwi	anchor_overlapping_arrays	193	30638303	68377	67360	1342712167	bcftools	290	1	289
+BXH6_CubMcwi	anchor_overlapping_arrays	193	30638303	68377	67360	1342712167	concordant	221	1	220

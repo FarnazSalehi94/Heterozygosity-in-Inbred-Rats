@@ -28,6 +28,7 @@ CHAIN="$PROJECT/deepvariant/segdup_removal/minimap2/$STRAIN.asm_to_ref.chain"
 case "$STRAIN" in
     BN_Lx_Cub) DEPTH="$SCRATCH/BN_Lx_Cub_depth_6721109.lh4QLS" ;;
     BXH6_CubMcwi) read -r DEPTH < "$SCRATCH/BXH6_CubMcwi_autosomal.JBJAAH/depth.path" ;;
+    FXLE12_StmMcwi) read -r DEPTH < "$SCRATCH/rat_autosomal_cohort.yrdHav/$STRAIN/depth.path" ;;
     *) echo "No baseline depth run configured for $STRAIN" >&2; exit 1 ;;
 esac
 for f in "$FA" "$FA.fai" "$BAM" "$BAM.bai" "$CHAIN" "$DEPTH/unmasked.bed" "$DEPTH/depth_summary.tsv"; do

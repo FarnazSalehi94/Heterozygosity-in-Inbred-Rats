@@ -14,13 +14,26 @@ A synthetic tandem array recovered the expected 200 bp motif and produced qualif
 
 | Strain | SLURM job | DeepVariant candidates entering sensitivity test |
 | --- | ---: | ---: |
-| `BN_Lx_Cub` | `6804148` | 285 |
-| `BXH6_CubMcwi` | `6804149` | 222 |
+| `BN_Lx_Cub` | `6804148` (completed) | 285 |
+| `BXH6_CubMcwi` | `6804149` (completed) | 222 |
+| `FXLE12_StmMcwi` | `6805139` (submitted) | 8,574 |
 
-Output paths are printed in `centromere_<jobID>.o` in scratch. Each run writes `sensitivity.tsv`, the candidate satellite masks, and excluded-site BEDs. Full results are pending. No source FASTAs, published VCFs, or cohort masks were changed.
+## Verified results for the two pilots
+
+| Strain | Added mask | Additional DeepVariant SNPs excluded | Additional depth-callable bases excluded |
+| --- | --- | ---: | ---: |
+| `BN_Lx_Cub` | All detected satellite arrays | 1 of 285 | 351,411 (0.0263%) |
+| `BN_Lx_Cub` | Arrays overlapping centromere search windows | 0 of 285 | 68,542 (0.0051%) |
+| `BXH6_CubMcwi` | All detected satellite arrays | 2 of 222 | 356,741 (0.0266%) |
+| `BXH6_CubMcwi` | Arrays overlapping centromere search windows | 1 of 222 | 67,360 (0.0050%) |
+
+The same excluded SNPs were present in all three call sets within each strain. The [full sensitivity TSV](../results/centromere_sensitivity_pilot.tsv) includes all caller counts and mask spans. Repeating the intersections and BAM depth counts reproduced the outputs. The small incremental effect in these two strains does not establish that all centromeres are covered. `FXLE12_StmMcwi` contributes 50.3% of the pooled primary calls, so the same test was submitted for that strain before deciding whether to apply a dedicated mask more broadly.
+
+Output paths are printed in `centromere_<jobID>.o` in scratch. Each run writes `sensitivity.tsv`, the candidate satellite masks, and excluded-site BEDs. No source FASTAs, published VCFs, or cohort masks were changed.
 
 ```bash
 sbatch scripts/pilot_centromere_sensitivity.sh BN_Lx_Cub "$PWD"
 sbatch scripts/pilot_centromere_sensitivity.sh BXH6_CubMcwi "$PWD"
-sacct -j 6804148,6804149 -X -o JobID,State,Elapsed,ExitCode
+sbatch scripts/pilot_centromere_sensitivity.sh FXLE12_StmMcwi "$PWD"
+sacct -j 6804148,6804149,6805139 -X -o JobID,State,Elapsed,ExitCode
 ```
