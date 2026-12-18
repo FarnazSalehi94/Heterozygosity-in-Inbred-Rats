@@ -53,4 +53,4 @@ After verifying the second-strain outputs, submitted three arrays using the same
 
 Run directory: `/lustre/isaac24/scratch/fsalehi1/out/rat_autosomal_cohort.yrdHav/`. `strains.txt` maps zero-based array indices to strains (first line is index 0), `jobs.tsv` records array IDs, and `logs/` holds SLURM logs. Each successful task chain publishes its outputs under `STRAIN/deliverables/`. Track status with `sacct -j 6744397,6744398,6744399 -X -o JobID,State,Elapsed,ExitCode`. The [cohort submission script](../scripts/submit_autosomal_cohort.sh) accepts a strain manifest; do not resubmit the active cohort.
 
-These runs cover autosomes only. No new callers, sex-chromosome QC, or Nanopore analysis were added.
+All 72 array tasks completed successfully (`0:0`). The [26-strain report](autosomal_cohort_results.md) combines the verified array outputs and both pilots. These runs cover autosomes only. No new callers, sex-chromosome QC, or Nanopore analysis were added.
